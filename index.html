@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#090d12">
+    <meta name="description" content="A transparent, rules-based Bitcoin 15-minute market signal dashboard.">
+    <title>BTC Signal Lab — Kalshi · 15 min</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="BTC Signal Lab home">
+          <span class="brand-mark">₿</span>
+          <span><strong>BTC SIGNAL LAB</strong><small>KALSHI · 15 MIN</small></span>
+        </a>
+        <div class="topbar-right">
+          <span class="feed-status"><i id="status-dot"></i><span id="feed-status">CONNECTING TO PUBLIC DATA</span></span>
+          <button class="button button-quiet" id="refresh-button" type="button"><span class="refresh-icon">↻</span> Refresh now</button>
+        </div>
+      </header>
+
+      <main>
+        <section class="intro">
+          <div>
+            <p class="eyebrow">MARKET MONITOR <span class="eyebrow-rule"></span> LIVE READ-ONLY</p>
+            <h1>Bitcoin round predictor</h1>
+            <p class="subhead">Early directional read for the active KXBTC15M market.</p>
+          </div>
+          <div class="updated">UPDATED <span id="last-updated">—</span></div>
+        </section>
+
+        <section class="hero-grid">
+          <article class="panel signal-panel">
+            <div class="panel-label"><span class="live-pulse"></span> CURRENT SIGNAL</div>
+            <div class="signal-line">
+              <span id="signal-word" class="signal-word wait">WAIT</span>
+              <span id="signal-strength" class="strength">—<small> / 100</small></span>
+            </div>
+            <p id="signal-detail" class="signal-detail">Collecting live market data…</p>
+            <div class="strength-track"><span id="strength-bar"></span></div>
+            <div class="signal-foot"><span>SIGNAL STRENGTH</span><span>NOT WIN PROBABILITY</span></div>
+          </article>
+          <article class="panel price-panel">
+            <div class="panel-label">BITCOIN SPOT <span class="feed-source">COINBASE · BTC-USD</span></div>
+            <div id="spot-price" class="spot-price">—</div>
+            <div class="price-change"><span id="spot-change">Waiting for candle data</span><span id="feed-updated">—</span></div>
+          </article>
+        </section>
+
+        <section class="metric-grid" aria-label="Market details">
+          <article class="panel metric"><span class="metric-label">KALSHI STRIKE</span><strong id="strike-price">—</strong><small id="market-state">ACTIVE MARKET —</small></article>
+          <article class="panel metric"><span class="metric-label">ROUND TIME LEFT</span><strong id="time-left">—</strong><small id="market-ticker">KXBTC15M · —</small></article>
+          <article class="panel metric"><span class="metric-label">FROM STRIKE</span><strong id="from-strike">—</strong><small>SPOT VS. ROUND STRIKE</small></article>
+          <article class="panel metric"><span class="metric-label">KALSHI YES MIDPOINT</span><strong id="yes-midpoint">—</strong><small>INDICATIVE · NOT A FORECAST</small></article>
+        </section>
+
+        <section class="panel chart-panel">
+          <div class="section-heading">
+            <div><p class="eyebrow">PRICE ACTION</p><h2>BTC price <span>· recent 1-minute candles</span></h2></div>
+            <div class="chart-legend"><i></i> BTC-USD <span class="strike-legend"></span> Kalshi strike</div>
+          </div>
+          <div class="chart-wrap"><canvas id="price-chart" aria-label="Recent Bitcoin one-minute candle price chart"></canvas><div id="chart-empty" class="chart-empty">Waiting for candle data</div></div>
+          <p class="chart-caption">Chart uses Coinbase BTC-USD public candle data. Dashed line is the Kalshi strike.</p>
+        </section>
+
+        <div class="content-grid">
+          <section class="panel ingredients-panel">
+            <div class="section-heading compact"><div><p class="eyebrow">SIGNAL INPUTS</p><h2>Signal ingredients</h2></div><span class="tiny-tag">RULES-BASED</span></div>
+            <div class="ingredient-list">
+              <div><span>1-minute momentum</span><strong id="momentum-1">—</strong></div>
+              <div><span>5-minute momentum</span><strong id="momentum-5">—</strong></div>
+              <div><span>15-minute momentum</span><strong id="momentum-15">—</strong></div>
+              <div><span>RSI (14)</span><strong id="rsi">—</strong></div>
+              <div><span>Kalshi YES midpoint</span><strong id="yes-midpoint-2">—</strong></div>
+              <div><span>Active market</span><strong id="active-market">—</strong></div>
+            </div>
+          </section>
+          <section class="panel fakeout-panel">
+            <div class="section-heading compact"><div><p class="eyebrow">WICK &amp; REVERSAL CHECK</p><h2>Fakeout monitor</h2></div><span id="fakeout-badge" class="risk-badge">— RISK</span></div>
+            <div class="risk-score-row"><strong id="fakeout-risk">—</strong><span>CURRENT FAKEOUT RISK</span></div>
+            <p id="pattern-summary" class="pattern-summary">Waiting for candle pattern data</p>
+            <div class="fakeout-stats">
+              <div><span>Potential additional fakeouts</span><strong id="fakeout-estimate">—</strong><small>rough estimate for remaining round, not a promise</small></div>
+              <div><span>Potential risk window</span><strong id="risk-window">—</strong></div>
+              <div><span>Recent wick / body signal</span><strong id="wick-signal">—</strong></div>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel guide-panel">
+          <div class="section-heading compact"><div><p class="eyebrow">READ THE TAPE</p><h2>Quick candle-reading guide</h2></div></div>
+          <div class="guide-grid">
+            <div><i class="candle green"></i><span><strong>Green body</strong><small>Close above open</small></span></div>
+            <div><i class="candle red"></i><span><strong>Red body</strong><small>Close below open</small></span></div>
+            <div><i class="wick upper"></i><span><strong>Long upper wick</strong><small>Higher prices rejected</small></span></div>
+            <div><i class="wick lower"></i><span><strong>Long lower wick</strong><small>Lower prices rejected</small></span></div>
+            <div><i class="candle indecision"></i><span><strong>Small body / both wicks</strong><small>Indecision</small></span></div>
+            <div><i class="break-icon">↗</i><span><strong>Break + close beyond level</strong><small>Stronger breakout evidence</small></span></div>
+          </div>
+          <p class="guide-note">Wait for a candle to close before treating its wick or breakout as confirmed. A forming candle can change dramatically before it closes.</p>
+        </section>
+
+        <section class="panel tracking-panel">
+          <div class="section-heading compact"><div><p class="eyebrow">ON THIS DEVICE</p><h2>Session tracking</h2></div><span class="tiny-tag">LOCAL ONLY</span></div>
+          <div class="tracking-stats">
+            <div><strong id="prediction-count">0</strong><span>Predictions recorded</span></div>
+            <div><strong id="settled-count">0</strong><span>Settled outcomes entered</span></div>
+            <div><strong id="hit-rate">Not enough data</strong><span>Observed hit rate</span></div>
+          </div>
+          <div class="tracking-actions">
+            <button id="record-button" class="button button-primary" type="button">＋ Record current signal</button>
+            <button id="outcome-button" class="button button-outline" type="button">Enter last outcome</button>
+          </div>
+          <p class="tracking-note">Record each signal and enter the actual settled direction to measure performance. WAIT signals are excluded from directional hit rate.</p>
+        </section>
+
+        <aside class="notice">
+          <span class="notice-icon">i</span>
+          <div><strong>Important</strong><p>This is a transparent rules-based prototype, not a trained AI model. Its score is a heuristic strength score, not a calibrated probability. No system can guarantee 100% accuracy. Public feeds may be delayed or unavailable, and Kalshi market availability or settlement terms can differ. Verify the exact market and rules in Kalshi. This app is read-only and never places trades.</p></div>
+        </aside>
+      </main>
+      <footer><span>RESEARCH TOOL · NO TRADE EXECUTION</span><span>UPDATES AUTOMATICALLY ABOUT EVERY 10 SECONDS</span></footer>
+    </div>
+
+    <dialog id="tracking-dialog">
+      <form method="dialog" id="tracking-form">
+        <div class="dialog-top"><div><p class="eyebrow">LOCAL SESSION TRACKING</p><h2 id="dialog-title">Record signal</h2></div><button class="dialog-close" value="cancel" aria-label="Close">×</button></div>
+        <p id="dialog-copy" class="dialog-copy"></p>
+        <label id="direction-field">Direction
+          <select id="direction-select"><option value="UP">UP</option><option value="DOWN">DOWN</option><option value="WAIT">WAIT</option></select>
+        </label>
+        <label id="outcome-field" hidden>Settled direction
+          <select id="outcome-select"><option value="UP">UP</option><option value="DOWN">DOWN</option><option value="NO_CONTEST">NO CONTEST / VOID</option></select>
+        </label>
+        <div class="dialog-actions"><button class="button button-outline" value="cancel">Cancel</button><button id="dialog-confirm" class="button button-primary" value="default">Save locally</button></div>
+      </form>
+    </dialog>
+  </body>
+</html>
